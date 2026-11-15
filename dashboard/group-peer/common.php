@@ -6,8 +6,8 @@ require_once __DIR__ . '/../../config/bootstrap.php';
 function qa_require_user(): array {
     return require_login();
 }
-function qa_dashboard_url(): string {
 
+function qa_dashboard_url(): string {
     $user = require_login();
 
     if (($user['role'] ?? '') === 'lecturer') {
@@ -31,7 +31,6 @@ function qa_post(): void {
 }
 
 function qa_image_upload(string $field = 'image'): ?array {
-
     if (!isset($_FILES[$field]) || $_FILES[$field]['error'] === UPLOAD_ERR_NO_FILE) {
         return null;
     }
@@ -97,7 +96,6 @@ function qa_save_attachment(
     int $userId,
     array $file
 ): void {
-
     $sql = 'INSERT INTO qa_attachments
         (question_id, answer_id, uploaded_by, file_path, original_name, mime_type, file_size)
         VALUES (?, ?, ?, ?, ?, ?, ?)';
@@ -150,6 +148,12 @@ function qa_header(string $title): void {
     --code-bg: #101c2d;
     --code-text: #f0f6fc;
     --shadow: 0 12px 36px rgba(12,38,32,.045);
+
+    /* Header buttons - LIGHT MODE */
+    --header-button-bg: #ffffff;
+    --header-button-text: #15263a;
+    --header-button-border: #dce8e4;
+    --header-button-hover: #e7f5ee;
 }
 
 html[data-theme="dark"] {
@@ -170,6 +174,12 @@ html[data-theme="dark"] {
     --code-bg: #090e18;
     --code-text: #f0f6fc;
     --shadow: 0 12px 36px rgba(0,0,0,.16);
+
+    /* Header buttons - DARK MODE */
+    --header-button-bg: #141d2e;
+    --header-button-text: #eff5f7;
+    --header-button-border: #29364b;
+    --header-button-hover: #173b35;
 }
 
 * {
@@ -192,9 +202,9 @@ body {
 }
 
 .wrap {
-    max-width: 1120px;
+    max-width: 1240px;
     margin: 0 auto;
-    padding: 34px 24px 75px;
+    padding: 14px 24px 75px;
 }
 
 .top {
@@ -203,36 +213,58 @@ body {
     align-items: center;
     gap: 20px;
     flex-wrap: wrap;
-    margin-bottom: 32px;
-    padding: 18px 22px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    box-shadow: var(--shadow);
+    min-height: 86px;
+    margin-bottom: 26px;
+    padding: 8px 0 22px;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
 }
 
 .top h2 {
     font-size: 1.15rem;
     letter-spacing: -.03em;
     margin: 0;
-    font-weight: 800;
+    font-weight: 850;
 }
 
 .top h2 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 11px;
     color: var(--text);
     text-decoration: none;
+    font-size: 1.48rem;
+    letter-spacing: -.065em;
 }
 
 .top h2 a:before {
-    content: '✦';
-    color: var(--accent);
-    margin-right: 10px;
+    content: '╱╱';
+    display: grid;
+    place-items: center;
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    color: #fff;
+    background: linear-gradient(135deg,#8065ff,#5545d8);
+    font-size: 1.05rem;
+    font-weight: 900;
+    letter-spacing: -.12em;
+    box-shadow: 0 8px 22px rgba(91,75,225,.25);
+}
+
+.top h2 a:after {
+    content: '.';
+    color: #08c995;
+    margin-left: -11px;
 }
 
 .top-tools {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
 }
 
 .top-tools svg {
@@ -248,18 +280,21 @@ body {
 .dashboard-link {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     text-decoration: none;
-    color: var(--accent);
-    font-weight: 650;
-    font-size: .9rem;
-    background: var(--tag-bg);
-    padding: 9px 13px;
-    border-radius: 10px;
+    color: var(--text);
+    font-weight: 750;
+    font-size: .88rem;
+    background: rgba(25,43,63,.72);
+    border: 1px solid #30485d;
+    padding: 11px 16px;
+    border-radius: 12px;
 }
 
 .dashboard-link:hover {
-    color: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    background: var(--tag-bg);
 }
 
 .panel, .item {
@@ -324,15 +359,21 @@ a {
 }
 
 .theme-toggle {
-    background: var(--panel);
+    background: rgba(25,43,63,.72);
     color: var(--text);
-    border: 1px solid var(--border);
-    padding: 9px 11px;
+    border: 1px solid #30485d;
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    padding: 0;
     box-shadow: none;
+    font-size: 1.25rem;
+    line-height: 1;
 }
 
 .theme-toggle:hover {
-    color: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
     background: var(--tag-bg);
 }
 
@@ -508,12 +549,190 @@ form.panel .actions select {
     outline-offset: 3px;
 }
 
-.qa-brand-sub {
-    font-size: .76rem;
-    color: var(--muted);
-    font-weight: 600;
-    letter-spacing: .04em;
-    text-transform: uppercase;
+/* ULearn Q&A landing hero */
+.qa-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 36px;
+    min-height: 340px;
+    padding: clamp(28px,5vw,52px);
+    margin: 8px 0 30px;
+    border: 1px solid #294b5c;
+    border-radius: 25px;
+    background:
+        radial-gradient(circle at 88% 78%,rgba(0,174,124,.20),transparent 33%),
+        linear-gradient(112deg,#14283d 0%,#123044 55%,#123c3b 100%);
+    color: #f3f8ff;
+    box-shadow: 0 18px 48px rgba(0,0,0,.12);
+}
+
+.qa-hero-copy {
+    position:relative;
+    z-index:2;
+    max-width:760px;
+}
+
+.qa-hero-kicker {
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:#28e0ad;
+    font-size:.76rem;
+    font-weight:900;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+}
+
+.qa-hero-kicker:before {
+    content:'';
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:#10c995;
+    box-shadow:0 0 0 6px rgba(16,201,149,.13);
+}
+
+.qa-hero h1 {
+    margin:22px 0 14px;
+    max-width:780px;
+    color:#f5f8ff;
+    font-size:clamp(2.35rem,5.5vw,4.25rem);
+    line-height:1.04;
+    letter-spacing:-.065em;
+    font-weight:900;
+}
+
+.qa-hero h1 span {
+    background:linear-gradient(90deg,#45e1b7,#72c7f5);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+}
+
+.qa-hero p {
+    max-width:690px;
+    margin:0 0 24px;
+    color:#b9cde2;
+    font-size:clamp(.98rem,1.6vw,1.18rem);
+    line-height:1.65;
+}
+
+.qa-hero-cta {
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    padding:14px 20px;
+    border-radius:13px;
+    background:linear-gradient(135deg,#08a977,#008e68);
+    color:#fff;
+    text-decoration:none;
+    font-weight:850;
+    box-shadow:0 10px 24px rgba(0,157,111,.2);
+}
+
+.qa-hero-cta:hover {
+    color:#fff;
+    transform:translateY(-2px);
+}
+
+.qa-hero-art {
+    position:relative;
+    flex:0 0 270px;
+    height:220px;
+    display:grid;
+    place-items:center;
+    margin-right:12px;
+}
+
+.qa-hero-orbit {
+    position:absolute;
+    width:230px;
+    height:150px;
+    border:1px dashed rgba(0,205,153,.45);
+    border-radius:50%;
+    transform:rotate(-13deg);
+}
+
+.qa-hero-orbit.second {
+    width:270px;
+    height:185px;
+    transform:rotate(18deg);
+}
+
+.qa-bubble {
+    position:absolute;
+    display:grid;
+    place-items:center;
+    width:112px;
+    height:112px;
+    border-radius:28px;
+    color:#fff;
+    font-size:3.3rem;
+    font-weight:900;
+    box-shadow:0 18px 32px rgba(0,0,0,.2);
+}
+
+.qa-bubble.q {
+    z-index:2;
+    left:35px;
+    top:28px;
+    background:linear-gradient(145deg,#7760f5,#5144d4);
+}
+
+.qa-bubble.a {
+    right:12px;
+    bottom:24px;
+    background:linear-gradient(145deg,#13c9a2,#078d85);
+}
+
+@media(max-width:700px) {
+    .wrap {
+        padding:12px 14px 48px;
+    }
+
+    .top {
+        min-height:72px;
+        padding-bottom:15px;
+        margin-bottom:18px;
+    }
+
+    .top h2 a {
+        font-size:1.25rem;
+    }
+
+    .top-tools {
+        gap:7px;
+    }
+
+    .dashboard-link {
+        padding:10px 11px;
+        font-size:.82rem;
+    }
+
+    .theme-toggle {
+        width:42px;
+        height:42px;
+        min-width:42px;
+        padding:0;
+        font-size:1.25rem;
+    }
+
+    .qa-hero {
+        min-height:0;
+        padding:28px 23px;
+    }
+
+    .qa-hero-art {
+        display:none;
+    }
+
+    .qa-hero h1 {
+        font-size:clamp(2.15rem,10vw,3.2rem);
+    }
 }
 
 /* Q&A usability improvements */
@@ -801,6 +1020,98 @@ form.panel .actions select {
         scroll-behavior: auto !important;
     }
 }
+
+/* Use the original ULearn logo asset instead of the text-made logo. */
+.top h2 a:before,
+.top h2 a:after {
+    display: none;
+    content: none;
+}
+
+.top h2 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+}
+
+.qa-logo img {
+    display: block;
+    width: 145px;
+    height: auto;
+    max-height: 58px;
+    object-fit: contain;
+}
+
+/* Compact icon-only theme toggle. */
+.theme-toggle {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+@media(max-width:700px) {
+    .qa-logo img {
+        width: 125px;
+        max-height: 48px;
+    }
+
+    .theme-toggle {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        padding: 0;
+    }
+}
+
+/* FINAL HEADER BUTTON THEME FIX */
+.top-tools .dashboard-link,
+.top-tools .theme-toggle {
+    background: var(--header-button-bg) !important;
+    color: var(--header-button-text) !important;
+    border: 1px solid var(--header-button-border) !important;
+    box-shadow: none !important;
+}
+
+.top-tools .dashboard-link:hover,
+.top-tools .theme-toggle:hover {
+    background: var(--header-button-hover) !important;
+    color: var(--accent) !important;
+    border-color: var(--accent) !important;
+}
+
+.top-tools .theme-toggle {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    padding: 0;
+    border-radius: 12px;
+    font-size: 1.25rem;
+}
+
+.top-tools .dashboard-link {
+    padding: 11px 16px;
+    border-radius: 12px;
+}
+
+@media(max-width:700px) {
+    .top-tools .dashboard-link {
+        padding: 10px 11px;
+        font-size: .82rem;
+    }
+
+    .top-tools .theme-toggle {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+    }
+}
 </style>
 
 <!-- Use the same global theme system as the other ULearn pages. -->
@@ -819,31 +1130,25 @@ form.panel .actions select {
 
 <div class="top">
 
-    <h2>
-        <a href="<?= e(url('dashboard/group-peer/index.php')) ?>"
-           style="text-decoration:none">
-            Group Peer & Q&A
+    <h2 class="qa-logo">
+        <a href="<?= e(url('dashboard/group-peer/index.php')) ?>" aria-label="ULearn home">
+            <?php require __DIR__ . '/../../includes/brand-logo.php'; ?>
         </a>
     </h2>
 
     <div class="top-tools">
-
-        <button
-            type="button"
-            class="theme-toggle"
-            id="qaThemeToggle"
-            aria-label="Switch theme"
-            title="Switch theme">
-        </button>
-
         <a class="dashboard-link" href="<?= e(qa_dashboard_url()) ?>">
-            <svg viewBox="0 0 24 24" width="20" height="20">
-                <line x1="19" y1="12" x2="5" y2="12"></line>
-                <polyline points="12 19 5 12 12 5"></polyline>
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <rect x="3" y="3" width="8" height="8" rx="1"></rect>
+                <rect x="13" y="3" width="8" height="8" rx="1"></rect>
+                <rect x="3" y="13" width="8" height="8" rx="1"></rect>
+                <rect x="13" y="13" width="8" height="8" rx="1"></rect>
             </svg>
             Dashboard
         </a>
 
+        <button type="button" class="theme-toggle" id="qaThemeToggle"
+            aria-label="Switch theme" title="Switch theme">☾</button>
     </div>
 </div>
 
@@ -885,13 +1190,56 @@ function qa_footer(): void {
 <script>
 function copyCode(id) {
     const el = document.getElementById(id);
-
     if (!el) return;
 
     navigator.clipboard.writeText(el.textContent)
         .then(() => alert('Code copied!'))
         .catch(() => alert('Copy failed.'));
 }
+
+(function () {
+    const toggle = document.getElementById('qaThemeToggle');
+    if (!toggle) return;
+
+    const root = document.documentElement;
+    const key = 'ulearn-theme';
+
+    function currentTheme() {
+        const saved = localStorage.getItem(key);
+
+        if (saved === 'dark' || saved === 'light') {
+            return saved;
+        }
+
+        return root.dataset.theme === 'dark' ? 'dark' : 'light';
+    }
+
+    function applyTheme(theme) {
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+
+        toggle.textContent = theme === 'dark' ? '☀' : '☾';
+
+        toggle.setAttribute(
+            'aria-label',
+            theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+        );
+
+        toggle.setAttribute(
+            'title',
+            theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+        );
+    }
+
+    applyTheme(currentTheme());
+
+    toggle.addEventListener('click', function () {
+        const next = currentTheme() === 'dark' ? 'light' : 'dark';
+
+        localStorage.setItem(key, next);
+        applyTheme(next);
+    });
+})();
 </script>
 
 <?php require_once __DIR__ . '/../../includes/student-bot.php'; ?>
@@ -902,7 +1250,6 @@ function copyCode(id) {
 }
 
 function qa_attachments(PDO $pdo, string $column, int $id): array {
-
     if (!in_array($column, ['question_id', 'answer_id'], true)) {
         return [];
     }

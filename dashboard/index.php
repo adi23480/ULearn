@@ -1853,6 +1853,8 @@ $initial = strtoupper(substr($firstName, 0, 1));
 
                     </p>
 
+                    <span class="pill">Explore Peer & Q&A ↗</span>
+
                 </a>
 
             </div>
